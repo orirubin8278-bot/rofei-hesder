@@ -1,0 +1,572 @@
+<title>מאגר רופאי ההסדר</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500;700;900&family=IBM+Plex+Sans+Hebrew:wght@400;500;600;700&display=swap">
+
+<style>
+:root{
+  --bg:#F2F5F4; --surface:#FFFFFF; --surface-2:#E9EEEC; --sunk:#FAFBFB;
+  --ink:#101A18; --ink-2:#3C4B47; --muted:#6B7A76; --line:#D8E0DD; --line-2:#C2CDC9;
+  --clal:#3D4FBF; --menora:#8A6111; --migdal:#0F7A6E; --harel:#B23A38;
+  --clal-soft:#E8EAFA; --menora-soft:#F8EFDD; --migdal-soft:#DFF0EE; --harel-soft:#FBE7E6;
+  --ok:#0F7A4E; --warn:#9A6410;
+  --shadow:0 1px 2px rgba(16,26,24,.05),0 6px 18px -10px rgba(16,26,24,.18);
+  --ring:#0F7A6E;
+  --r:10px;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0D1413; --surface:#161F1D; --surface-2:#1F2A28; --sunk:#111917;
+    --ink:#E9F0ED; --ink-2:#BCC9C5; --muted:#8A9995; --line:#27332F; --line-2:#35443F;
+    --clal:#93A0F5; --menora:#E0AE55; --migdal:#4FC4B2; --harel:#F0837F;
+    --clal-soft:#1C2140; --menora-soft:#33270F; --migdal-soft:#0F2E2A; --harel-soft:#361B1B;
+    --ok:#5BC48D; --warn:#D7A44E;
+    --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px -12px rgba(0,0,0,.6);
+    --ring:#4FC4B2;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0D1413; --surface:#161F1D; --surface-2:#1F2A28; --sunk:#111917;
+  --ink:#E9F0ED; --ink-2:#BCC9C5; --muted:#8A9995; --line:#27332F; --line-2:#35443F;
+  --clal:#93A0F5; --menora:#E0AE55; --migdal:#4FC4B2; --harel:#F0837F;
+  --clal-soft:#1C2140; --menora-soft:#33270F; --migdal-soft:#0F2E2A; --harel-soft:#361B1B;
+  --ok:#5BC48D; --warn:#D7A44E;
+  --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px -12px rgba(0,0,0,.6);
+  --ring:#4FC4B2;
+}
+
+*{box-sizing:border-box}
+body{
+  margin:0; background:var(--bg); color:var(--ink);
+  font-family:"IBM Plex Sans Hebrew","Segoe UI",system-ui,sans-serif;
+  font-size:15px; line-height:1.5; direction:rtl;
+  -webkit-text-size-adjust:100%;
+}
+:focus-visible{outline:2px solid var(--ring); outline-offset:2px; border-radius:4px}
+.wrap{max-width:1180px; margin:0 auto; padding:0 18px 80px}
+.num{font-variant-numeric:tabular-nums}
+
+/* ---------- masthead ---------- */
+.mast{padding:34px 0 20px; border-bottom:1px solid var(--line)}
+.mast h1{
+  font-family:"Frank Ruhl Libre",Georgia,serif; font-weight:900;
+  font-size:clamp(30px,5.2vw,46px); line-height:1.08; margin:0 0 8px;
+  letter-spacing:-.015em; text-wrap:balance;
+}
+.mast .lede{max-width:62ch; color:var(--ink-2); margin:0; font-size:16px}
+.mast .meta{
+  margin-top:14px; display:flex; flex-wrap:wrap; gap:8px 18px;
+  font-size:12.5px; color:var(--muted); letter-spacing:.02em;
+}
+.mast .meta b{color:var(--ink-2); font-weight:600}
+
+/* ---------- stat rail ---------- */
+.rail{display:grid; grid-template-columns:repeat(5,1fr); gap:10px; margin:20px 0 4px}
+@media(max-width:760px){.rail{grid-template-columns:repeat(2,1fr)}}
+.stat{
+  background:var(--surface); border:1px solid var(--line); border-radius:var(--r);
+  padding:12px 14px; position:relative; overflow:hidden;
+}
+.stat::before{content:""; position:absolute; inset-block:0; inset-inline-end:0; width:3px; background:var(--c,var(--line-2))}
+.stat .v{font-family:"Frank Ruhl Libre",Georgia,serif; font-weight:700; font-size:26px; line-height:1.1; font-variant-numeric:tabular-nums}
+.stat .k{font-size:12px; color:var(--muted); margin-top:2px}
+.stat.all{--c:var(--ink)}
+.stat.all .v{color:var(--ink)}
+
+/* ---------- filters ---------- */
+.filters{
+  position:sticky; top:0; z-index:20; margin:18px -18px 0; padding:12px 18px;
+  background:color-mix(in srgb,var(--bg) 88%,transparent);
+  backdrop-filter:blur(10px); border-bottom:1px solid var(--line);
+}
+.frow{display:flex; flex-wrap:wrap; gap:8px; align-items:center}
+.frow + .frow{margin-top:8px}
+input[type=search],select{
+  font:inherit; font-size:14px; color:var(--ink); background:var(--surface);
+  border:1px solid var(--line-2); border-radius:8px; padding:8px 11px; min-height:38px;
+}
+input[type=search]{flex:1 1 240px; min-width:0}
+select{max-width:230px}
+.seg{display:flex; border:1px solid var(--line-2); border-radius:8px; overflow:hidden; background:var(--surface)}
+.seg button{
+  font:inherit; font-size:13px; padding:8px 12px; border:0; background:transparent;
+  color:var(--muted); cursor:pointer; min-height:38px;
+}
+.seg button[aria-pressed=true]{background:var(--ink); color:var(--bg); font-weight:600}
+.chip{
+  display:inline-flex; align-items:center; gap:7px; font:inherit; font-size:13.5px; font-weight:600;
+  padding:7px 12px; min-height:38px; border-radius:8px; cursor:pointer;
+  background:var(--surface); border:1px solid var(--line-2); color:var(--muted);
+}
+.chip .dot{width:9px; height:9px; border-radius:50%; background:currentColor; opacity:.45}
+.chip[aria-pressed=true]{color:var(--c); border-color:var(--c); background:var(--soft)}
+.chip[aria-pressed=true] .dot{opacity:1}
+.chip.plain[aria-pressed=true]{--c:var(--ink); --soft:var(--surface-2); border-color:var(--line-2)}
+.chip.plain .dot{display:none}
+.btn{
+  font:inherit; font-size:13px; padding:8px 12px; min-height:38px; border-radius:8px; cursor:pointer;
+  background:var(--surface); border:1px solid var(--line-2); color:var(--ink-2);
+}
+.btn:hover{border-color:var(--ink-2)}
+.spacer{flex:1}
+.count{font-size:13px; color:var(--muted); white-space:nowrap}
+.count b{color:var(--ink); font-weight:600; font-variant-numeric:tabular-nums}
+
+/* ---------- results ---------- */
+.list{margin-top:14px; display:flex; flex-direction:column; gap:7px}
+.card{
+  background:var(--surface); border:1px solid var(--line); border-radius:var(--r);
+  overflow:hidden; transition:border-color .12s;
+}
+.card:hover{border-color:var(--line-2)}
+.card.open{border-color:var(--ink-2); box-shadow:var(--shadow)}
+.head{
+  display:grid; grid-template-columns:auto 1fr auto; gap:14px; align-items:center;
+  width:100%; text-align:start; background:none; border:0; font:inherit; color:inherit;
+  padding:11px 14px; cursor:pointer;
+}
+.cov{display:flex; gap:3px}
+.cov i{
+  width:7px; height:26px; border-radius:2px; display:block;
+  background:var(--c); opacity:1;
+}
+.cov i.off{background:transparent; box-shadow:inset 0 0 0 1px var(--line-2)}
+.who{min-width:0}
+.who .nm{
+  font-family:"Frank Ruhl Libre",Georgia,serif; font-weight:700; font-size:17.5px;
+  line-height:1.25; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+}
+.who .nm small{font-family:"IBM Plex Sans Hebrew",sans-serif; font-weight:500; font-size:12.5px; color:var(--muted)}
+.who .sub{
+  font-size:12.5px; color:var(--muted); margin-top:2px;
+  overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+}
+.who .sub em{font-style:normal; color:var(--ink-2)}
+.tail{display:flex; align-items:center; gap:10px; white-space:nowrap}
+.score{
+  font-family:"Frank Ruhl Libre",Georgia,serif; font-weight:700; font-size:15px;
+  font-variant-numeric:tabular-nums; color:var(--muted);
+}
+.score b{color:var(--ink); font-size:19px}
+.caret{color:var(--muted); font-size:12px; transition:transform .15s}
+.card.open .caret{transform:rotate(180deg)}
+mark{background:color-mix(in srgb,var(--ring) 26%,transparent); color:inherit; border-radius:2px; padding:0 1px}
+
+/* ---------- detail ---------- */
+.body{border-top:1px solid var(--line); padding:14px; background:var(--sunk); display:none}
+.card.open .body{display:block}
+.ins-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(215px,1fr)); gap:10px}
+.ins{border:1px solid var(--line); border-radius:8px; padding:10px 12px; background:var(--surface)}
+.ins.off{opacity:.5; background:transparent}
+.ins h4{
+  margin:0 0 7px; font-size:13px; font-weight:700; color:var(--c);
+  display:flex; align-items:center; gap:6px;
+}
+.ins h4 i{width:8px; height:8px; border-radius:50%; background:var(--c); flex:none}
+.ins.off h4{color:var(--muted)} .ins.off h4 i{background:var(--line-2)}
+.kv{display:grid; grid-template-columns:auto 1fr; gap:2px 9px; font-size:12.5px}
+.kv dt{color:var(--muted)} .kv dd{margin:0; color:var(--ink-2); font-variant-numeric:tabular-nums}
+.yes{color:var(--ok); font-weight:600} .no{color:var(--muted)}
+.tags{display:flex; flex-wrap:wrap; gap:5px; margin-top:11px}
+.tag{
+  font-size:11.5px; padding:2.5px 8px; border-radius:20px;
+  background:var(--surface-2); color:var(--ink-2); border:1px solid var(--line);
+}
+.tag.cat{background:transparent; border-color:var(--line-2); font-weight:600}
+.acts{display:flex; flex-wrap:wrap; gap:7px; margin-top:12px}
+.acts a,.acts button{
+  font:inherit; font-size:12.5px; font-weight:600; text-decoration:none;
+  padding:6px 11px; border-radius:7px; border:1px solid var(--line-2);
+  background:var(--surface); color:var(--ink-2); cursor:pointer;
+}
+.acts a:hover,.acts button:hover{border-color:var(--ink-2); color:var(--ink)}
+
+.empty{text-align:center; padding:56px 20px; color:var(--muted)}
+.empty p{font-size:15px; margin:0 0 12px}
+.more{
+  display:block; width:100%; margin-top:12px; padding:12px; font:inherit; font-size:14px;
+  border:1px dashed var(--line-2); background:transparent; color:var(--muted);
+  border-radius:var(--r); cursor:pointer;
+}
+.more:hover{color:var(--ink); border-color:var(--ink-2)}
+
+/* ---------- notice + footer ---------- */
+.notice{
+  margin-top:26px; border:1px solid var(--line); border-inline-start:3px solid var(--warn);
+  border-radius:var(--r); background:var(--surface); padding:15px 17px;
+}
+.notice h3{margin:0 0 8px; font-size:14px; font-weight:700}
+.notice ul{margin:0; padding-inline-start:18px; font-size:13px; color:var(--ink-2)}
+.notice li{margin-bottom:5px}
+.notice li:last-child{margin-bottom:0}
+footer{margin-top:26px; padding-top:18px; border-top:1px solid var(--line); font-size:12.5px; color:var(--muted)}
+footer a{color:var(--ink-2)}
+.srcs{display:flex; flex-wrap:wrap; gap:6px 16px; margin-top:8px}
+
+.toast{
+  position:fixed; inset-block-end:22px; inset-inline-start:50%; transform:translateX(50%) translateY(80px);
+  background:var(--ink); color:var(--bg); padding:10px 18px; border-radius:8px;
+  font-size:13.5px; font-weight:600; z-index:60; opacity:0; transition:all .2s; pointer-events:none;
+}
+.toast.on{transform:translateX(50%) translateY(0); opacity:1}
+
+@media(prefers-reduced-motion:reduce){*{transition:none!important; animation:none!important}}
+@media(max-width:640px){
+  .wrap{padding:0 13px 70px}
+  .head{grid-template-columns:auto 1fr auto; gap:10px; padding:10px 11px}
+  .who .nm{font-size:16px}
+  .cov i{height:24px; width:6px}
+  select{max-width:none; flex:1 1 130px}
+  .filters{margin-inline:-13px; padding-inline:13px}
+}
+</style>
+
+<div class="wrap">
+
+<header class="mast">
+  <h1>מאגר רופאי ההסדר</h1>
+  <p class="lede">כל הרופאים שבהסכם עם <b>כלל</b>, <b>מנורה מבטחים</b>, <b>מגדל</b> ו<b>הראל</b> — מאוחדים לרשומה אחת לכל רופא ומוצלבים לפי מספר רישיון, כך שאפשר לראות במבט אחד מי מכוסה אצל מי.</p>
+  <div class="meta">
+    <span><b id="m-total">—</b> רופאים</span>
+    <span><b id="m-cats">—</b> קטגוריות</span>
+    <span><b id="m-cities">—</b> יישובים</span>
+    <span>נמשך ממאגרי החברות ב־<b>24.08.2026</b></span>
+  </div>
+</header>
+
+<div class="rail" id="rail"></div>
+
+<div class="filters">
+  <div class="frow">
+    <input type="search" id="q" placeholder="חיפוש: שם רופא, מספר רישיון, התמחות או יישוב…  (הקישו ‎/‎)" aria-label="חיפוש חופשי">
+    <select id="cat" aria-label="קטגוריית התמחות"><option value="">כל ההתמחויות</option></select>
+    <select id="city" aria-label="יישוב"><option value="">כל היישובים</option></select>
+    <select id="sort" aria-label="מיון">
+      <option value="cov">מיון: רוחב כיסוי</option>
+      <option value="name">מיון: שם א׳–ת׳</option>
+      <option value="city">מיון: יישוב</option>
+    </select>
+  </div>
+  <div class="frow" id="chips"></div>
+  <div class="frow">
+    <div class="seg" role="group" aria-label="אופן ההתאמה למבטחים שנבחרו">
+      <button type="button" id="mode-any" aria-pressed="true">לפחות אחד</button>
+      <button type="button" id="mode-all" aria-pressed="false">כל הנבחרים</button>
+      <button type="button" id="mode-only" aria-pressed="false">רק אצלם</button>
+    </div>
+    <button type="button" class="chip plain" id="f-surg" aria-pressed="false"><span class="dot"></span>ניתח בשנה האחרונה</button>
+    <button type="button" class="chip plain" id="f-kids" aria-pressed="false"><span class="dot"></span>רופאי ילדים</button>
+    <span class="spacer"></span>
+    <span class="count"><b id="n">—</b> תוצאות</span>
+    <button type="button" class="btn" id="copy">העתק כטבלה</button>
+    <button type="button" class="btn" id="share">העתק קישור מסונן</button>
+    <button type="button" class="btn" id="reset">נקה</button>
+  </div>
+</div>
+
+<div class="list" id="list"></div>
+<button type="button" class="more" id="more" hidden></button>
+
+<section class="notice">
+  <h3>לפני שמסתמכים על הרשימה</h3>
+  <ul>
+    <li><b>זה לא מסמך רשמי.</b> הנתונים נאספו מהמאגרים הפומביים שהחברות עצמן מפרסמות בתאריך 24.08.2026. לפני הפניית מבוטח — יש לוודא מול החברה שההסכם בתוקף ושהוא חל על הפרוצדורה הספציפית.</li>
+    <li><b>תדירות עדכון שונה בין החברות.</b> כלל מעדכנת בסיום כל רבעון זוגי; שאר החברות מעדכנות מעת לעת ללא מועד מוצהר. ייתכנו רופאים שיצאו או נכנסו להסדר מאז.</li>
+    <li><b>הרשימות אינן מודדות אותו דבר.</b> מגדל וכלל מפרסמות רופאים מנתחים בהסכם; מנורה מפרסמת רופאים מנתחים; הראל מפרסמת את רשת הרופאים לייעוץ. היעדר רופא אצל מבטח מסוים פירושו שהוא לא מופיע ברשימה שאותו מבטח מפרסם — לא בהכרח שאין כיסוי.</li>
+    <li><b>ההצלבה נעשית לפי מספר רישיון.</b> במקרים שבהם מבטח רשם את הרישיון בפורמט שונה, אותו רופא עלול להופיע כשתי רשומות. 49 מקרים כאלה אוחדו אוטומטית כשהשם, היישוב וההתמחות זהים והמבטחים שונים.</li>
+    <li><b>טלפון וכתובת</b> קיימים רק אצל הראל ומגדל — לכן הם חסרים לחלק מהרופאים שמופיעים רק בכלל או במנורה.</li>
+    <li>עצם הופעת רופא ברשימה אינה המלצה — לא של החברות ולא של הדף הזה.</li>
+  </ul>
+</section>
+
+<footer>
+  <div><b>מקורות</b> — נמשך ישירות ממאגרי איתור נותני השירות הפומביים:</div>
+  <div class="srcs">
+    <a href="https://www.clalbit.co.il/doctors/" target="_blank" rel="noopener">כלל · איתור רופא</a>
+    <a href="https://www.menoramivt.co.il/doctors-search/" target="_blank" rel="noopener">מנורה · איתורן רופאים מנתחים</a>
+    <a href="https://www.migdal.co.il/macro/physician-locator" target="_blank" rel="noopener">מגדל · איתור רופא מנתח</a>
+    <a href="https://apps.harel-group.co.il/LocatingServices/d" target="_blank" rel="noopener">הראל · איתור רופאים בהסכם</a>
+  </div>
+</footer>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+const DB = /*__DATA__*/;
+document.documentElement.dir = 'rtl'; document.documentElement.lang = 'he';
+
+const INS = [
+  {k:'clal',   n:'כלל',    v:'--clal',   s:'--clal-soft'},
+  {k:'menora', n:'מנורה',  v:'--menora', s:'--menora-soft'},
+  {k:'migdal', n:'מגדל',   v:'--migdal', s:'--migdal-soft'},
+  {k:'harel',  n:'הראל',   v:'--harel',  s:'--harel-soft'},
+];
+const D = DB.doctors, S = DB.stats;
+const $ = (id) => document.getElementById(id);
+
+/* ---------- search index ---------- */
+const strip = (s) => String(s||'').replace(/["'`׳״֑-ׇ]/g,'').toLowerCase();
+D.forEach(d => { d._x = strip([d.n, d.l, d.c.join(' '), d.s.join(' '), d.ct.join(' ')].join(' ')); });
+
+/* ---------- state ---------- */
+const state = {q:'', cat:'', city:'', sort:'cov', ins:new Set(), mode:'any', surg:false, kids:false};
+
+/* ---------- masthead + rail ---------- */
+$('m-total').textContent = S.total.toLocaleString('he-IL');
+$('m-cats').textContent  = S.cats.length;
+$('m-cities').textContent= S.cities.length;
+$('rail').innerHTML =
+  INS.map(i => `<div class="stat" style="--c:var(${i.v})">
+      <div class="v" style="color:var(${i.v})">${S.perInsurer[i.k].toLocaleString('he-IL')}</div>
+      <div class="k">ברשימת ${i.n}</div></div>`).join('') +
+  `<div class="stat all"><div class="v">${S.byCoverageCount[3]}</div>
+     <div class="k">מכוסים בכל ארבע החברות</div></div>`;
+
+/* ---------- filter controls ---------- */
+const catSel = $('cat');
+S.cats.forEach(c => catSel.add(new Option(c, c)));
+catSel.add(new Option('— ללא התמחות רשומה —', '__none__'));
+
+const cityCount = {};
+D.forEach(d => d.ct.forEach(c => cityCount[c] = (cityCount[c]||0)+1));
+const citySel = $('city');
+const topCities = Object.entries(cityCount).sort((a,b)=>b[1]-a[1]).slice(0,10).map(x=>x[0]);
+const g1 = document.createElement('optgroup'); g1.label = 'הערים הגדולות';
+topCities.forEach(c => g1.appendChild(new Option(`${c} (${cityCount[c]})`, c)));
+const g2 = document.createElement('optgroup'); g2.label = 'כל היישובים';
+S.cities.forEach(c => g2.appendChild(new Option(`${c} (${cityCount[c]||0})`, c)));
+citySel.append(g1, g2);
+
+$('chips').innerHTML = '<span class="count" style="margin-inline-end:4px">מבטח:</span>' + INS.map(i =>
+  `<button type="button" class="chip" data-ins="${i.k}" aria-pressed="false"
+     style="--c:var(${i.v}); --soft:var(${i.s})"><span class="dot"></span>${i.n}</button>`).join('');
+
+/* ---------- filtering ---------- */
+function pass(d){
+  if(state.q && !state.q.split(/\s+/).every(t => d._x.includes(t))) return false;
+  if(state.cat === '__none__'){ if(d.c.length) return false; }
+  else if(state.cat && !d.c.includes(state.cat)) return false;
+  if(state.city && !d.ct.includes(state.city)) return false;
+  if(state.kids && !d.k) return false;
+  if(state.surg && !INS.some(i => d.i[i.k] && d.i[i.k].s1y)) return false;
+  if(state.ins.size){
+    const sel = [...state.ins];
+    if(state.mode === 'all'  && !sel.every(k => d.m.includes(k))) return false;
+    if(state.mode === 'any'  && !sel.some(k => d.m.includes(k)))  return false;
+    if(state.mode === 'only' && !(sel.every(k => d.m.includes(k)) && d.m.length === sel.length)) return false;
+  }
+  return true;
+}
+const SORT = {
+  cov : (a,b) => b.m.length - a.m.length || a.n.localeCompare(b.n,'he'),
+  name: (a,b) => a.n.localeCompare(b.n,'he'),
+  city: (a,b) => (a.ct[0]||'תתת').localeCompare(b.ct[0]||'תתת','he') || a.n.localeCompare(b.n,'he'),
+};
+
+/* ---------- rendering ---------- */
+const PAGE = 60;
+let results = [], shown = 0;
+
+const esc = (s) => String(s??'').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function hl(s){
+  const t = esc(s);
+  if(!state.q) return t;
+  const terms = state.q.split(/\s+/).filter(x=>x.length>1).map(x=>x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'));
+  return terms.length ? t.replace(new RegExp('('+terms.join('|')+')','gi'), '<mark>$1</mark>') : t;
+}
+/* Clal publishes DD/MM/YYYY, Migdal and Menora publish ISO — normalise both to DD.MM.YYYY */
+const dt = (s) => !s ? '—'
+  : /^\d{4}-/.test(s) ? s.split('-').reverse().join('.')
+  : s.replace(/\//g, '.');
+const flag = (b) => b ? '<span class="yes">כן</span>' : '<span class="no">לא</span>';
+
+function covStrip(d){
+  return `<div class="cov" role="img" aria-label="מכוסה ב־${d.m.length} מתוך 4 חברות">` +
+    INS.map(i => `<i class="${d.i[i.k]?'':'off'}" style="--c:var(${i.v})"></i>`).join('') + '</div>';
+}
+
+function detail(d){
+  const parts = INS.map(i => {
+    const x = d.i[i.k];
+    if(!x) return `<div class="ins off"><h4><i></i>${i.n}</h4>
+      <div style="font-size:12.5px;color:var(--muted)">לא מופיע ברשימה שפורסמה</div></div>`;
+    const rows = [];
+    const cities = [x.city, x.city2].filter(Boolean)
+      .concat((x.addrs||[]).map(a=>a.city)).filter(Boolean);
+    const uniq = [...new Set(cities)];
+    if(uniq.length) rows.push(['יישוב', uniq.join(', ')]);
+    if(x.addr) rows.push(['כתובת', x.addr]);
+    /* Migdal lists a clinic per address; skip the row when it just repeats the city line. */
+    const clinics = (x.addrs||[]).map(a=>`${a.addr||''} ${a.city||''}`.trim())
+      .filter(c => c && !uniq.includes(c));
+    if(clinics.length) rows.push(['מרפאות', [...new Set(clinics)].join(' · ')]);
+    if(x.phone) rows.push(['טלפון', x.phone]);
+    if('s1y' in x) rows.push(['ניתח השנה', flag(x.s1y)]);
+    if('s3y' in x) rows.push(['ניתח ב־3 שנים', flag(x.s3y)]);
+    if(x.from) rows.push(['בהסדר מאז', dt(x.from)]);
+    if(x.to) rows.push(['סיום התקשרות', dt(x.to)]);
+    if(x.hosp && x.hosp.length) rows.push(['בתי חולים', x.hosp.join(', ')]);
+    if(x.langs && x.langs.length) rows.push(['שפות', x.langs.join(', ')]);
+    if(x.gender) rows.push(['מגדר', x.gender]);
+    if(x.occs && x.occs.length) rows.push(['תחומי ניתוח', x.occs.join(' · ')]);
+    return `<div class="ins" style="--c:var(${i.v})"><h4><i></i>${i.n}</h4>
+      <dl class="kv">${rows.map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl></div>`;
+  }).join('');
+
+  const tags = d.c.map(c=>`<span class="tag cat">${esc(c)}</span>`).join('') +
+               d.s.filter(s=>!d.c.includes(s)).slice(0,14).map(s=>`<span class="tag">${esc(s)}</span>`).join('');
+  const phone = d.p[0];
+  const waze  = d.a[0] ? `https://waze.com/ul?q=${encodeURIComponent(d.a[0]+' '+(d.ct[0]||''))}` : null;
+  const acts = [
+    phone ? `<a href="tel:${esc(phone.replace(/[^0-9+]/g,''))}">חיוג ${esc(phone)}</a>` : '',
+    waze  ? `<a href="${waze}" target="_blank" rel="noopener">ניווט ב־Waze</a>` : '',
+    `<button type="button" data-copy="${d.id}">העתק פרטים</button>`,
+  ].join('');
+
+  return `<div class="body"><div class="ins-grid">${parts}</div>
+    <div class="tags">${tags}</div><div class="acts">${acts}</div></div>`;
+}
+
+function card(d){
+  const sub = [d.c.join(' · ') || 'התמחות לא צוינה', d.ct.slice(0,3).join(', ')].filter(Boolean);
+  return `<article class="card" data-id="${d.id}">
+    <button type="button" class="head" aria-expanded="false">
+      ${covStrip(d)}
+      <span class="who">
+        <span class="nm">${d.t?`<small>${esc(d.t)} </small>`:''}${hl(d.n)}${d.k?' <small>· ילדים</small>':''}</span>
+        <span class="sub"><em>${hl(sub[0])}</em>${sub[1]?' — '+hl(sub[1]):''}</span>
+      </span>
+      <span class="tail">
+        <span class="score"><b>${d.m.length}</b>/4</span>
+        <span class="caret">▾</span>
+      </span>
+    </button>${detail(d)}</article>`;
+}
+
+function draw(reset){
+  if(reset){ results = D.filter(pass).sort(SORT[state.sort]); shown = 0; $('list').innerHTML = ''; }
+  const slice = results.slice(shown, shown + PAGE);
+  shown += slice.length;
+  $('list').insertAdjacentHTML('beforeend', slice.map(card).join(''));
+  $('n').textContent = results.length.toLocaleString('he-IL');
+  const left = results.length - shown;
+  $('more').hidden = left <= 0;
+  $('more').textContent = left > 0 ? `הצג ${Math.min(left,PAGE)} נוספים · נותרו ${left.toLocaleString('he-IL')}` : '';
+  if(reset && !results.length){
+    $('list').innerHTML = `<div class="empty"><p>אין רופא שעונה על כל התנאים.</p>
+      <button type="button" class="btn" onclick="document.getElementById('reset').click()">נקה את הסינון</button></div>`;
+  }
+}
+
+/* ---------- events ---------- */
+let t;
+$('q').addEventListener('input', e => {
+  clearTimeout(t);
+  t = setTimeout(() => { state.q = strip(e.target.value).trim(); draw(true); syncURL(); }, 160);
+});
+['cat','city','sort'].forEach(id => $(id).addEventListener('change', e => {
+  state[id] = e.target.value; draw(true); syncURL();
+}));
+$('chips').addEventListener('click', e => {
+  const b = e.target.closest('[data-ins]'); if(!b) return;
+  const k = b.dataset.ins;
+  state.ins.has(k) ? state.ins.delete(k) : state.ins.add(k);
+  b.setAttribute('aria-pressed', state.ins.has(k));
+  draw(true); syncURL();
+});
+['any','all','only'].forEach(m => $('mode-'+m).addEventListener('click', () => {
+  state.mode = m;
+  ['any','all','only'].forEach(x => $('mode-'+x).setAttribute('aria-pressed', x===m));
+  draw(true); syncURL();
+}));
+[['f-surg','surg'],['f-kids','kids']].forEach(([id,key]) => $(id).addEventListener('click', () => {
+  state[key] = !state[key]; $(id).setAttribute('aria-pressed', state[key]); draw(true); syncURL();
+}));
+$('more').addEventListener('click', () => draw(false));
+
+$('list').addEventListener('click', e => {
+  const cp = e.target.closest('[data-copy]');
+  if(cp){ copyOne(+cp.dataset.copy); return; }
+  const h = e.target.closest('.head'); if(!h) return;
+  const c = h.closest('.card');
+  const open = c.classList.toggle('open');
+  h.setAttribute('aria-expanded', open);
+});
+
+$('reset').addEventListener('click', () => {
+  Object.assign(state, {q:'', cat:'', city:'', sort:'cov', ins:new Set(), mode:'any', surg:false, kids:false});
+  $('q').value = ''; $('cat').value = ''; $('city').value = ''; $('sort').value = 'cov';
+  document.querySelectorAll('[data-ins]').forEach(b => b.setAttribute('aria-pressed','false'));
+  ['any','all','only'].forEach(x => $('mode-'+x).setAttribute('aria-pressed', x==='any'));
+  $('f-surg').setAttribute('aria-pressed','false'); $('f-kids').setAttribute('aria-pressed','false');
+  draw(true); syncURL();
+});
+
+document.addEventListener('keydown', e => {
+  if(e.key === '/' && !/^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement.tagName)){
+    e.preventDefault(); $('q').focus();
+  }
+});
+
+/* ---------- clipboard ---------- */
+function toast(msg){ const el = $('toast'); el.textContent = msg; el.classList.add('on'); setTimeout(()=>el.classList.remove('on'), 1900); }
+function put(text, msg){
+  navigator.clipboard.writeText(text).then(()=>toast(msg),
+    ()=>toast('הדפדפן חסם את ההעתקה'));
+}
+function copyOne(id){
+  const d = D.find(x => x.id === id); if(!d) return;
+  const lines = [
+    `${d.t||''} ${d.n}`.trim() + (d.l ? ` (רישיון ${d.l})` : ''),
+    d.c.length ? 'התמחות: ' + d.c.join(', ') : '',
+    d.ct.length ? 'יישוב: ' + d.ct.join(', ') : '',
+    d.a.length ? 'כתובת: ' + d.a[0] : '',
+    d.p.length ? 'טלפון: ' + d.p.join(' / ') : '',
+    'בהסדר עם: ' + INS.filter(i=>d.i[i.k]).map(i=>i.n).join(', '),
+  ].filter(Boolean);
+  put(lines.join('\n'), 'הפרטים הועתקו');
+}
+$('copy').addEventListener('click', () => {
+  const head = ['שם','תואר','רישיון','התמחויות','יישובים','טלפון','כתובת', ...INS.map(i=>i.n),'סה״כ'];
+  const rows = results.map(d => [
+    d.n, d.t, d.l||'', d.c.join(' | '), d.ct.join(' | '), d.p.join(' | '), d.a[0]||'',
+    ...INS.map(i => d.i[i.k] ? 'כן' : ''), d.m.length,
+  ]);
+  put([head, ...rows].map(r => r.join('\t')).join('\n'),
+      `${results.length.toLocaleString('he-IL')} שורות הועתקו — הדביקו באקסל`);
+});
+$('share').addEventListener('click', () => put(location.origin + location.pathname + hash(), 'הקישור המסונן הועתק'));
+
+/* ---------- URL state ---------- */
+function hash(){
+  const p = new URLSearchParams();
+  if(state.q) p.set('q', $('q').value);
+  if(state.cat) p.set('cat', state.cat);
+  if(state.city) p.set('city', state.city);
+  if(state.sort !== 'cov') p.set('sort', state.sort);
+  if(state.ins.size){ p.set('ins', [...state.ins].join(',')); p.set('mode', state.mode); }
+  if(state.surg) p.set('surg','1');
+  if(state.kids) p.set('kids','1');
+  const s = p.toString();
+  return s ? '#' + s : '';
+}
+function syncURL(){ history.replaceState(null, '', hash() || location.pathname); }
+function loadURL(){
+  const p = new URLSearchParams(location.hash.slice(1));
+  if(!p.toString()) return;
+  if(p.get('q')){ $('q').value = p.get('q'); state.q = strip(p.get('q')).trim(); }
+  ['cat','city','sort'].forEach(k => { if(p.get(k)){ state[k] = p.get(k); $(k).value = p.get(k); } });
+  if(p.get('ins')) p.get('ins').split(',').forEach(k => {
+    state.ins.add(k);
+    const b = document.querySelector(`[data-ins="${k}"]`); if(b) b.setAttribute('aria-pressed','true');
+  });
+  if(p.get('mode')){ state.mode = p.get('mode');
+    ['any','all','only'].forEach(x => $('mode-'+x).setAttribute('aria-pressed', x===state.mode)); }
+  if(p.get('surg')){ state.surg = true; $('f-surg').setAttribute('aria-pressed','true'); }
+  if(p.get('kids')){ state.kids = true; $('f-kids').setAttribute('aria-pressed','true'); }
+}
+
+loadURL();
+draw(true);
+</script>
