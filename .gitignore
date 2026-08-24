@@ -1,0 +1,6 @@
+# Derived duplicate of index.html, kept only for republishing as a Claude Artifact.
+rofei-hesder.artifact.html
+
+node_modules/
+.DS_Store
+Thumbs.db

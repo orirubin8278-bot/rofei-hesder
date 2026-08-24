@@ -1,5 +1,8 @@
 /* Unify the four insurer provider directories into one dataset keyed by medical licence. */
 const fs = require('fs');
+const path = require('path');
+/* Raw source snapshots and the merged output both live in data/ (see tools/fetch.js). */
+const D = (f) => path.join(process.cwd(), 'data', f);
 
 /* ---------- helpers ---------- */
 
@@ -148,7 +151,7 @@ function absorb(r, { name, rank = 99, terms = [], cities = [], phone, addr }) {
 }
 
 /* ---------- 1. Harel ---------- */
-const harel = JSON.parse(fs.readFileSync('harel_dd.json', 'utf8')).data.lines;
+const harel = JSON.parse(fs.readFileSync(D('harel_dd.json'), 'utf8')).data.lines;
 for (const row of harel) {
   const licM = /רשיון:\s*([0-9]+)/.exec(row.sname);
   const lic = licM ? licM[1] : '';
@@ -177,7 +180,7 @@ for (const row of harel) {
 }
 
 /* ---------- 2. Clal ---------- */
-const clalRows = parseCSV(fs.readFileSync('clal_utf8.csv', 'utf8'));
+const clalRows = parseCSV(fs.readFileSync(D('clal_utf8.csv'), 'utf8'));
 const CH = clalRows[0];
 const ci = (label) => CH.findIndex(h => clean(h).startsWith(label));
 const IDX = {
@@ -210,7 +213,7 @@ for (const row of clalRows.slice(1)) {
 }
 
 /* ---------- 3. Migdal ---------- */
-for (const row of JSON.parse(fs.readFileSync('migdal_a0.json', 'utf8')).Data) {
+for (const row of JSON.parse(fs.readFileSync(D('migdal_a0.json'), 'utf8')).Data) {
   const full = clean(row.DoctorName || [row.LastName, row.FirstName].join(' '));
   const r = rec(row.License, full);
   r.title = r.title || clean(row.TitleShort);
@@ -238,7 +241,7 @@ for (const row of JSON.parse(fs.readFileSync('migdal_a0.json', 'utf8')).Data) {
 }
 
 /* ---------- 4. Menora ---------- */
-const mnMeta = JSON.parse(fs.readFileSync('menora_next.json', 'utf8')).props.pageProps.childProps.metadata;
+const mnMeta = JSON.parse(fs.readFileSync(D('menora_next.json'), 'utf8')).props.pageProps.childProps.metadata;
 for (const row of mnMeta.entities) {
   const full = clean(row.label);
   if (!full) continue;
@@ -336,6 +339,6 @@ const stats = {
   noCity: all.filter(d => !d.ct.length).length,
 };
 
-fs.writeFileSync('doctors.json', JSON.stringify({ stats, doctors: all }));
+fs.writeFileSync(D('doctors.json'), JSON.stringify({ stats, doctors: all }));
 console.log(JSON.stringify({ ...stats, cities: stats.cities.length, cats: stats.cats }, null, 1));
-console.log('file size MB', (fs.statSync('doctors.json').size / 1048576).toFixed(2));
+console.log('file size MB', (fs.statSync(D('doctors.json')).size / 1048576).toFixed(2));

@@ -1,17 +1,17 @@
-/* Emits two builds from one template:
-   - rofei-hesder.html  : body fragment for the Claude Artifact host (it supplies the skeleton)
-   - site/index.html    : standalone page for GitHub Pages (own doctype/head, noindex) */
+/* Embeds data/doctors.json into tools/template.html and writes the site's index.html.
+   Run from the repo root:  node tools/inject.js */
 const fs = require('fs');
 const path = require('path');
 
-const tpl = fs.readFileSync('template.html', 'utf8');
-const data = fs.readFileSync('doctors.json', 'utf8');
-if (!tpl.includes('/*__DATA__*/')) throw new Error('placeholder missing');
+const root = process.cwd();
+const tpl = fs.readFileSync(path.join(root, 'tools', 'template.html'), 'utf8');
+const data = fs.readFileSync(path.join(root, 'data', 'doctors.json'), 'utf8');
+if (!tpl.includes('/*__DATA__*/')) throw new Error('placeholder missing in tools/template.html');
 
 const page = tpl.replace('/*__DATA__*/', data);
-fs.writeFileSync('rofei-hesder.html', page);
 
-/* The artifact host injects a CSS reset; GitHub Pages does not. */
+/* The template is a body fragment — that is what the Claude Artifact host expects — so a
+   standalone page has to supply its own skeleton, reset and head tags. */
 const RESET = `<style>
   *,*::before,*::after{box-sizing:border-box}
   html{-webkit-text-size-adjust:100%}
@@ -23,11 +23,11 @@ const RESET = `<style>
 const FAVICON = 'data:image/svg+xml,' + encodeURIComponent(
   `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><text y="26" font-size="26">🩺</text></svg>`);
 
-const title = /<title>([\s\S]*?)<\/title>/.exec(page)[1];
-const head = page.slice(0, page.indexOf('<div class="wrap">'));
-const body = page.slice(page.indexOf('<div class="wrap">'));
+const cut = page.indexOf('<div class="wrap">');
+const head = page.slice(0, cut).trim();
+const body = page.slice(cut).trim();
 
-const standalone = `<!doctype html>
+const html = `<!doctype html>
 <html lang="he" dir="rtl">
 <head>
 <meta charset="utf-8">
@@ -38,20 +38,18 @@ const standalone = `<!doctype html>
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="${FAVICON}">
 ${RESET}
-${head.trim()}
+${head}
 </head>
 <body>
-${body.trim()}
+${body}
 </body>
 </html>
 `;
 
-fs.mkdirSync('site', { recursive: true });
-fs.writeFileSync(path.join('site', 'index.html'), standalone);
-fs.writeFileSync(path.join('site', 'robots.txt'), 'User-agent: *\nDisallow: /\n');
-fs.writeFileSync(path.join('site', '.nojekyll'), '');
+fs.writeFileSync(path.join(root, 'index.html'), html);
+/* Same build, kept as a body fragment so it can also be republished as a Claude Artifact. */
+fs.writeFileSync(path.join(root, 'rofei-hesder.artifact.html'), page);
 
-const mb = (f) => (fs.statSync(f).size / 1048576).toFixed(2) + ' MB';
-console.log('artifact   rofei-hesder.html ', mb('rofei-hesder.html'));
-console.log('pages      site/index.html   ', mb('site/index.html'));
-console.log('title      ', title);
+const mb = (f) => (fs.statSync(path.join(root, f)).size / 1048576).toFixed(2) + ' MB';
+console.log('index.html                 ', mb('index.html'));
+console.log('rofei-hesder.artifact.html ', mb('rofei-hesder.artifact.html'));
